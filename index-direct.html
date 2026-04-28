@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云端固件定制平台</title>
+  <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      color: #333;
+    }
+
+    #app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background-color: #fff;
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      color: #c82333;
+      font-size: 1.5rem;
+    }
+
+    .user-selector {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .user-selector label {
+      font-size: 0.9rem;
+      color: #333;
+    }
+
+    .user-selector select {
+      padding: 0.3rem 0.5rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    .main-container {
+      flex: 1;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 200px;
+      background-color: #fff;
+      border-right: 1px solid #ddd;
+      padding: 1rem 0;
+    }
+
+    .menu-title {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #333;
+      padding: 0.5rem 1rem;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .menu-item {
+      display: block;
+      padding: 0.5rem 1.5rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      text-decoration: none;
+      color: #333;
+    }
+
+    .menu-item:hover {
+      background-color: #f0f0f0;
+    }
+
+    .menu-item.active {
+      background-color: #e0e0e0;
+      font-weight: bold;
+    }
+
+    .content {
+      flex: 1;
+      padding: 2rem;
+      background-color: #f5f5f5;
+      overflow-y: auto;
+    }
+
+    .content h2 {
+      color: #c82333;
+      margin-bottom: 1rem;
+    }
+
+    .form-container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-group label {
+      width: 120px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+    }
+
+    .form-actions {
+      margin-top: 30px;
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      padding: 10px 30px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background-color: #c82333;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: #a00000;
+    }
+
+    .btn-secondary {
+      background-color: #f5f5f5;
+      color: #333;
+      border: 1px solid #ddd;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e0e0e0;
+    }
+
+    .role-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .role-tabs button {
+      padding: 10px 30px;
+      border: none;
+      background: #f5f5f5;
+      cursor: pointer;
+      font-size: 14px;
+      border-radius: 4px;
+      transition: all 0.3s;
+    }
+
+    .role-tabs button.active {
+      background: #c82333;
+      color: #fff;
+    }
+
+    .role-tabs button:hover:not(.active) {
+      background: #e0e0e0;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    .data-table th {
+      background: #f5f5f5;
+      color: #333;
+      font-weight: bold;
+    }
+
+    .data-table tr:hover {
+      background: #f9f9f9;
+    }
+
+    .btn-edit,
+    .btn-delete,
+    .btn-download {
+      padding: 5px 15px;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+      margin-right: 5px;
+      transition: all 0.3s;
+    }
+
+    .btn-edit {
+      background: #4CAF50;
+      color: #fff;
+    }
+
+    .btn-edit:hover {
+      background: #45a049;
+    }
+
+    .btn-delete {
+      background: #f44336;
+      color: #fff;
+    }
+
+    .btn-delete:hover {
+      background: #da190b;
+    }
+
+    .btn-edit {
+      padding: 5px 15px;
+      background: #c82333;
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.3s;
+      margin-left: 5px;
+    }
+
+    .btn-edit:hover {
+      background: #a00000;
+    }
+
+    .btn-authorize {
+      padding: 5px 15px;
+      background: #c82333;
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.3s;
+    }
+
+    .btn-authorize:hover {
+      background: #a00000;
+    }
+
+    /* 授权管理对话框样式 */
+    .dialog-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .dialog {
+      background: white;
+      border-radius: 8px;
+      width: 500px;
+      max-width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .dialog-header h3 {
+      margin: 0;
+      color: #c82333;
+      font-size: 16px;
+    }
+
+    .dialog-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .dialog-content {
+      padding: 20px;
+    }
+
+    .dialog-content h4 {
+      color: #666;
+      margin: 0 0 15px 0;
+      font-size: 14px;
+    }
+
+    .customer-list {
+      margin-bottom: 20px;
+    }
+
+    .customer-item {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .customer-item:hover {
+      background: #f5f5f5;
+    }
+
+    .customer-item.selected {
+      background: #fff3f3;
+      border-color: #c82333;
+    }
+
+    .customer-item input {
+      margin-right: 10px;
+    }
+
+    .add-customer-section {
+      margin-bottom: 20px;
+    }
+
+    .add-customer-form {
+      display: flex;
+      gap: 10px;
+    }
+
+    .customer-input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .btn-add-customer {
+      padding: 8px 20px;
+      background: #c82333;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-add-customer:hover {
+      background: #a00000;
+    }
+
+    .authorized-list {
+      margin-top: 20px;
+    }
+
+    .authorized-list ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .authorized-list li {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e8e8e8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .authorized-list li:last-child {
+      border-bottom: none;
+    }
+
+    .btn-remove {
+      padding: 4px 10px;
+      background: #f44336;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .btn-remove:hover {
+      background: #da190b;
+    }
+
+    .dialog-footer {
+      padding: 16px 20px;
+      border-top: 1px solid #e8e8e8;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-download {
+      background: #2196F3;
+      color: #fff;
+    }
+
+    .btn-download:hover {
+      background: #0b7dda;
+    }
+
+    .btn-upload {
+      padding: 8px 20px;
+      background: #c82333;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    .btn-upload:hover {
+      background: #a00000;
+    }
+
+    .btn-generate {
+      padding: 8px 20px;
+      background: #495057;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+      margin-left: 10px;
+    }
+
+    .btn-generate:hover {
+      background: #343a40;
+    }
+
+    .file-name {
+      margin-left: 15px;
+      color: #666;
+    }
+
+    .option-item {
+      margin-bottom: 15px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .option-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: #f5f5f5;
+      cursor: pointer;
+    }
+
+    .option-header h4 {
+      margin: 0;
+      color: #c82333;
+      font-size: 16px;
+    }
+
+    .btn-toggle {
+      padding: 5px 15px;
+      background: #c82333;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .btn-toggle:hover {
+      background: #a00000;
+    }
+
+    .option-content {
+      padding: 20px;
+      background: #fff;
+    }
+
+    .permission-item {
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .permission-item label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .logo-config {
+      margin-top: 15px;
+      margin-left: 30px;
+    }
+
+    .brand-section {
+      margin-bottom: 20px;
+    }
+
+    .brand-section h4 {
+      color: #666;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .brand-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-item {
+      padding: 10px 20px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: #fff;
+      font-size: 14px;
+    }
+
+    .brand-item:hover {
+      border-color: #c82333;
+      background: #fff5f5;
+    }
+
+    .brand-item.selected {
+      border-color: #c82333;
+      background: #c82333;
+      color: #fff;
+    }
+
+    .logo-section {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px dashed #eee;
+    }
+
+    .logo-section h4 {
+      color: #666;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .logo-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .logo-item {
+      padding: 8px 16px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: #fff;
+      font-size: 13px;
+    }
+
+    .logo-item:hover {
+      border-color: #c82333;
+      background: #fff5f5;
+    }
+
+    .logo-item.selected {
+      border-color: #c82333;
+      background: #c82333;
+      color: #fff;
+    }
+
+    .logo-thumbnail {
+      width: 60px;
+      height: 40px;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      margin: 0 auto;
+    }
+
+    .logo-thumbnail span {
+      font-size: 12px;
+      color: #666;
+      text-align: center;
+    }
+
+    .logo-item.selected .logo-thumbnail {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .logo-item.selected .logo-thumbnail span {
+      color: #fff;
+    }
+
+    .logo-item-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px;
+    }
+
+    .logo-item-content input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .special-model-config {
+      margin-top: 15px;
+      margin-left: 30px;
+    }
+
+    .model-section {
+      margin-bottom: 20px;
+    }
+
+    .model-section h4 {
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .model-list {
+      margin-bottom: 15px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .model-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: #f5f5f5;
+      border-radius: 16px;
+      font-size: 13px;
+    }
+
+    .btn-remove {
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s;
+    }
+
+    .btn-remove:hover {
+      background: #c82333;
+    }
+
+    .add-model-section {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .model-input {
+      flex: 1;
+      max-width: 300px;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .btn-add {
+      padding: 8px 20px;
+      background: #c82333;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s;
+    }
+
+    .btn-add:hover {
+      background: #a00000;
+    }
+
+    .logo-preview-container {
+      display: flex;
+      gap: 30px;
+      margin-top: 20px;
+    }
+
+    .logo-preview-item {
+      flex: 1;
+    }
+
+    .logo-preview-item h4 {
+      color: #666;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .logo-placeholder {
+      width: 100%;
+      height: 150px;
+      border: 2px dashed #ddd;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8f9fa;
+    }
+
+    .logo-placeholder p {
+      color: #999;
+      font-size: 14px;
+    }
+    
+    .user-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    
+    .user-dropdown-btn {
+      padding: 8px 20px;
+      background: #c82333;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s;
+    }
+    
+    .user-dropdown-btn:hover {
+      background: #a00000;
+    }
+    
+    .user-dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 5px;
+      background: white;
+      border-radius: 4px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      min-width: 120px;
+      z-index: 1000;
+    }
+    
+    .user-dropdown-item {
+      padding: 10px 15px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    
+    .user-dropdown-item:hover {
+      background: #f5f5f5;
+    }
+    
+    .dmi-left-menu .menu-item:hover {
+      background: #f5f5f5;
+    }
+    
+    .dmi-left-menu .menu-item.active {
+      background: #c82333;
+      color: #fff;
+    }
+    
+    .announcement-bar {
+      background: #c82333;
+      color: white;
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+    
+    .announcement-label {
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    
+    .announcement-scroll {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .announcement-scroll span {
+      display: inline-block;
+      white-space: nowrap;
+      animation: scroll 15s linear infinite;
+    }
+    
+    @keyframes scroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" @click="handleOutsideClick">
+    <header class="header">
+      <div style="display: flex; align-items: center; width: 100%; padding: 0 20px;">
+        <h1 style="margin: 0;">云端固件定制平台</h1>
+        <div class="announcement-bar" style="margin-left: 40px; flex: 1;">
+          <span class="announcement-label">公告：</span>
+          <div class="announcement-scroll">
+            <span>本平台将于2026年5月1日至2026年5月5日进行升级维护，届时本平台将暂停使用，敬请谅解！</span>
+          </div>
+        </div>
+        <div class="user-dropdown" @click.stop style="margin-left: 20px;">
+          <div class="user-dropdown-btn" @click="showUserMenu = !showUserMenu">
+            个人中心
+            <span style="margin-left: 5px;">▼</span>
+          </div>
+          <div class="user-dropdown-menu" v-show="showUserMenu">
+            <div class="user-dropdown-item" @click="showUserMenu = false; alert('退出登录')">退出登录</div>
+            <div class="user-dropdown-item" @click="showUserMenu = false; showResetPassword = true">重置密码</div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="main-container">
+      <aside class="sidebar">
+        <div v-if="showSystemMenu">
+          <div class="menu-title" @click="toggleCollapse('system')" style="cursor: pointer;">
+            系统管理 <span style="float: right;">{{ collapsed.system ? '+' : '-' }}</span>
+          </div>
+          <div v-show="!collapsed.system">
+            <div 
+              v-for="item in systemMenu" 
+              :key="item.id"
+              class="menu-item"
+              :class="{ active: activeMenu === item.id }"
+              @click="selectMenu(item.id)"
+            >
+              {{ item.name }}
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="menu-title" @click="toggleCollapse('bios')" style="cursor: pointer;">
+            BIOS定制 <span style="float: right;">{{ collapsed.bios ? '+' : '-' }}</span>
+          </div>
+          <div v-show="!collapsed.bios">
+            <div 
+              v-for="item in featureMenu" 
+              :key="item.id"
+              class="menu-item"
+              :class="{ active: activeMenu === item.id }"
+              @click="selectMenu(item.id)"
+            >
+              {{ item.name }}
+            </div>
+            <div 
+              class="menu-item"
+              :class="{ active: activeMenu === 'biosRecord' }"
+              @click="selectMenu('biosRecord')"
+            >
+              定制记录
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="menu-title" @click="toggleCollapse('bmc')" style="cursor: pointer;">
+            BMC定制 <span style="float: right;">{{ collapsed.bmc ? '+' : '-' }}</span>
+          </div>
+          <div v-show="!collapsed.bmc">
+            <div 
+              class="menu-item"
+              :class="{ active: activeMenu === 'logoCustom' }"
+              @click="selectMenu('logoCustom')"
+            >
+              logo定制
+            </div>
+            <div 
+              class="menu-item"
+              :class="{ active: activeMenu === 'bmcRecord' }"
+              @click="selectMenu('bmcRecord')"
+            >
+              定制记录
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="menu-title" @click="toggleCollapse('help')" style="cursor: pointer;">
+            帮助 <span style="float: right;">{{ collapsed.help ? '+' : '-' }}</span>
+          </div>
+          <div v-show="!collapsed.help">
+            <div 
+              class="menu-item"
+              :class="{ active: activeMenu === 'helpInfo' }"
+              @click="selectMenu('helpInfo')"
+            >
+              帮助信息
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="content">
+        <!-- 用户管理 -->
+        <div v-if="activeMenu === 'userManage'">
+          <h2>用户管理</h2>
+          <div class="form-container">
+            <div class="form-group">
+              <label>账号：</label>
+              <input type="text" v-model="userForm.account" placeholder="请输入账号" />
+            </div>
+            <div class="form-group">
+              <label>邮箱：</label>
+              <input type="email" v-model="userForm.email" placeholder="请输入邮箱" />
+            </div>
+            <div class="form-group">
+              <label>客户公司：</label>
+              <select v-model="userForm.company">
+                <option value="">请选择客户公司</option>
+                <option value="1">海光信息</option>
+                <option value="2">亿道信息</option>
+                <option value="3">卓仪恒通</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>密码：</label>
+              <input type="password" v-model="userForm.password" placeholder="请输入密码" />
+            </div>
+            <div class="form-group">
+              <label>姓名：</label>
+              <input type="text" v-model="userForm.name" placeholder="请输入姓名" />
+            </div>
+            <div class="form-actions" style="justify-content: flex-start;">
+              <button class="btn-primary" @click="alert('用户信息已提交！')">提交</button>
+              <button class="btn-secondary">重置</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 权限管理 -->
+        <div v-if="activeMenu === 'permissionManage'">
+          <h2>权限管理</h2>
+          <div class="form-container">
+            <div class="form-group">
+              <label>客户公司：</label>
+              <select v-model="permissionCompany">
+                <option value="">请选择客户公司</option>
+                <option value="1">海光信息</option>
+                <option value="2">亿道信息</option>
+                <option value="3">卓仪恒通</option>
+              </select>
+            </div>
+            <div v-if="permissionCompany">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #c82333; padding-bottom: 10px;">
+                <h3 style="color: #c82333; margin: 0;">权限配置</h3>
+                <button class="btn-primary" style="margin-right: 10px;" @click="alert('权限配置已保存！')">保存</button>
+              </div>
+              <div style="border: 2px solid #c82333; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                <h4 style="color: #c82333; margin-bottom: 15px;">BIOS定制权限</h4>
+              <div class="permission-item">
+                <label>
+                  <input type="checkbox" v-model="permissions.logo" />
+                  logo定制
+                </label>
+                <div v-if="permissions.logo" class="logo-config">
+                  <div class="brand-section">
+                    <h4>选择品牌：</h4>
+                    <div class="brand-list">
+                      <div
+                        v-for="brand in brands"
+                        :key="brand.id"
+                        class="brand-item"
+                        :class="{ selected: selectedBrand === brand.id }"
+                        @click="selectedBrand = brand.id"
+                      >
+                        {{ brand.name }}
+                      </div>
+                    </div>
+                  </div>
+                  <div v-if="selectedBrand" class="logo-section">
+                    <h4>选择logo：</h4>
+                    <div class="logo-list">
+                      <div
+                        v-for="logo in filteredLogos"
+                        :key="logo.id"
+                        class="logo-item"
+                        :class="{ selected: selectedLogo === logo.id }"
+                        @click="selectedLogo = selectedLogo === logo.id ? '' : logo.id"
+                      >
+                        <div class="logo-item-content">
+                          <input
+                            type="checkbox"
+                            :checked="selectedLogo === logo.id"
+                            @click.stop="selectedLogo = selectedLogo === logo.id ? '' : logo.id"
+                          />
+                          <div class="logo-thumbnail">
+                            <span>{{ logo.name }}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style="display: flex; gap: 30px; margin-bottom: 15px; flex-wrap: wrap;">
+                <div class="permission-item">
+                  <label><input type="checkbox" v-model="permissions.bios" />BIOS版本号</label>
+                </div>
+                <div class="permission-item">
+                  <label><input type="checkbox" v-model="permissions.dmi" />DMI定制</label>
+                </div>
+                <div class="permission-item">
+                  <label><input type="checkbox" v-model="permissions.defaultValue" />选项默认值定制</label>
+                </div>
+                <div class="permission-item">
+                  <label><input type="checkbox" v-model="permissions.firmware" />固件签名</label>
+                </div>
+              </div>
+              <div class="permission-item">
+                <label>
+                  <input type="checkbox" v-model="permissions.specialModel" />
+                  特殊机型定制
+                </label>
+                <div v-if="permissions.specialModel" class="special-model-config">
+                  <div class="model-section">
+                    <h4>授权机型：</h4>
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>机型</th>
+                          <th>ID</th>
+                          <th>操作</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="(model, index) in authorizedModels" :key="index">
+                          <td>{{ model }}</td>
+                          <td>{{ index + 1 }}</td>
+                          <td>
+                            <button class="btn-edit" @click="alert('编辑：' + model)">编辑</button>
+                            <button class="btn-delete" @click="removeModel(index)">删除</button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <div class="add-model-section">
+                      <input type="text" v-model="newModel" placeholder="输入机型名称" class="model-input" />
+                      <button class="btn-add" @click="addModel">添加机型</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              </div>
+              <div style="border: 2px solid #c82333; border-radius: 8px; padding: 20px;">
+                <h4 style="color: #c82333; margin-bottom: 15px;">BMC定制权限</h4>
+                <div class="permission-item">
+                  <label>
+                    <input type="checkbox" v-model="permissions.bmcLogo" />
+                    logo定制
+                  </label>
+                  <div v-if="permissions.bmcLogo" class="logo-config">
+                    <div class="brand-section">
+                      <h4>选择品牌：</h4>
+                      <div class="brand-list">
+                        <div
+                          v-for="brand in brands"
+                          :key="brand.id"
+                          class="brand-item"
+                          :class="{ selected: bmcSelectedBrand === brand.id }"
+                          @click="bmcSelectedBrand = brand.id"
+                        >
+                          {{ brand.name }}
+                        </div>
+                      </div>
+                    </div>
+                    <div v-if="bmcSelectedBrand" class="logo-section" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #eee; background: #fff;">
+                      <h4>选择logo：</h4>
+                      <div class="logo-list">
+                        <div
+                          v-for="logo in bmcFilteredLogos"
+                          :key="logo.id"
+                          class="logo-item"
+                          :class="{ selected: bmcSelectedLogo === logo.id }"
+                          @click="bmcSelectedLogo = bmcSelectedLogo === logo.id ? '' : logo.id"
+                        >
+                          <div class="logo-item-content">
+                            <input
+                              type="checkbox"
+                              :checked="bmcSelectedLogo === logo.id"
+                              @click.stop="bmcSelectedLogo = bmcSelectedLogo === logo.id ? '' : logo.id"
+                            />
+                            <div class="logo-thumbnail">
+                              <span>{{ logo.name }}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 客户管理 -->
+        <div v-if="activeMenu === 'roleManage'">
+          <h2>客户管理</h2>
+          <div class="form-container">
+            <div class="role-tabs">
+              <button :class="{ active: roleTab === 'customer' }" @click="roleTab = 'customer'">客户</button>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>序号</th>
+                  <th>名称</th>
+                  <th>公司</th>
+                  <th>联系方式</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(item, index) in (roleTab === 'customer' ? customers : contacts)" :key="item.id">
+                  <td>{{ index + 1 }}</td>
+                  <td>{{ item.name }}</td>
+                  <td>{{ item.company }}</td>
+                  <td>{{ item.phone }}</td>
+                  <td>
+                    <button class="btn-authorize" @click="selectMenu('permissionManage')">授权</button>
+                    <button class="btn-edit" @click="alert('编辑：' + item.name)">编辑</button>
+                    <button class="btn-delete" @click="alert('删除：' + item.name)">删除</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 资源管理 -->
+        <div v-if="activeMenu === 'resourceManage'">
+          <h2>资源管理</h2>
+          <div class="form-container">
+            <h3 style="color: #c82333; margin-top: 20px; margin-bottom: 20px; border-bottom: 2px solid #c82333; padding-bottom: 10px;">logo管理</h3>
+            <div class="form-group">
+              <label>上传资源：</label>
+              <button class="btn-upload">上传资源</button>
+              <select style="flex: 0 0 200px; margin-left: 15px;">
+                <option value="">请选择品牌</option>
+                <option>阿里</option>
+                <option>百度</option>
+                <option>腾讯</option>
+              </select>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>序号</th>
+                  <th>文件名</th>
+                  <th>品牌</th>
+                  <th>授权</th>
+                  <th>上传时间</th>
+                  <th>操作</th>
+                  <th>预览</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(resource, index) in resources" :key="resource.id">
+                  <td>{{ index + 1 }}</td>
+                  <td>{{ resource.fileName }}</td>
+                  <td>{{ resource.brandName }}</td>
+                  <td>
+                    <button v-if="resource.authorizedCustomers && resource.authorizedCustomers.length > 0" @click="showAuthorizedCustomers(resource)" class="btn-authorize">
+                      授权 ({{ resource.authorizedCustomers.length }})
+                    </button>
+                    <span v-else>无授权</span>
+                  </td>
+                  <td>{{ resource.uploadTime }}</td>
+                  <td>
+                    <button class="btn-download" style="background-color: #D3D3D3; color: #333; border: none;" @click="alert('下载：' + resource.fileName)">下载</button>
+                    <button class="btn-edit" @click="showAuthorizedCustomers(resource)">编辑</button>
+                    <button class="btn-delete" @click="deleteResource(resource.id)">删除</button>
+                  </td>
+                  <td>
+                    <button style="width: 60px; height: 40px; background: #c82333; color: white; border: none; border-radius: 4px; cursor: pointer;" @click="alert('预览：' + resource.fileName)">预览</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <h3 style="color: #c82333; margin-top: 40px; margin-bottom: 20px; border-bottom: 2px solid #c82333; padding-bottom: 10px;">机型管理</h3>
+            <div class="form-group">
+              <label>上传机型：</label>
+              <button class="btn-upload">上传机型</button>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>序号</th>
+                  <th>机型</th>
+                  <th>ID</th>
+                  <th>授权</th>
+                  <th>上传时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(model, index) in models" :key="model.id">
+                  <td>{{ index + 1 }}</td>
+                  <td>{{ model.name }}</td>
+                  <td>{{ model.id }}</td>
+                  <td>
+                    <button v-if="model.authorizedCustomers && model.authorizedCustomers.length > 0" @click="showModelAuthorizeDialog(model)" class="btn-authorize">
+                      授权 ({{ model.authorizedCustomers.length }})
+                    </button>
+                    <span v-else>无授权</span>
+                  </td>
+                  <td>{{ model.uploadTime }}</td>
+                  <td>
+                    <button class="btn-edit" @click="alert('编辑：' + model.name)">编辑</button>
+                    <button class="btn-delete" @click="deleteModel(model.id)">删除</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BIOS定制记录 -->
+        <div v-if="activeMenu === 'biosRecord'">
+          <h2>BIOS定制记录</h2>
+          <div class="form-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <button class="btn-primary" @click="alert('新增功能开发中')">新增</button>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>原始文件</th>
+                  <th>定制描述</th>
+                  <th>定制状态</th>
+                  <th>上传时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="record in biosRecords" :key="record.id" 
+                    @click="selectedBiosRecord = record.id"
+                    :style="{ backgroundColor: selectedBiosRecord === record.id ? '#c82333' : 'transparent', cursor: 'pointer' }">
+                  <td>{{ record.id }}</td>
+                  <td>{{ record.originalFile }}</td>
+                  <td>{{ record.description }}</td>
+                  <td>{{ record.status }}</td>
+                  <td>{{ record.uploadTime }}</td>
+                  <td>
+                    <button style="background-color: #c82333; color: white; border: none; padding: 5px 15px; border-radius: 4px; cursor: pointer;" @click="alert('下载功能开发中')">下载</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BMC定制记录 -->
+        <div v-if="activeMenu === 'bmcRecord'">
+          <h2>BMC定制记录</h2>
+          <div class="form-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <button class="btn-primary" @click="alert('新增功能开发中')">新增</button>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>原始文件</th>
+                  <th>定制描述</th>
+                  <th>定制状态</th>
+                  <th>上传时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="record in bmcRecords" :key="record.id" 
+                    @click="selectedBmcRecord = record.id"
+                    :style="{ backgroundColor: selectedBmcRecord === record.id ? '#c82333' : 'transparent', cursor: 'pointer' }">
+                  <td>{{ record.id }}</td>
+                  <td>{{ record.originalFile }}</td>
+                  <td>{{ record.description }}</td>
+                  <td>{{ record.status }}</td>
+                  <td>{{ record.uploadTime }}</td>
+                  <td>
+                    <button style="background-color: #c82333; color: white; border: none; padding: 5px 15px; border-radius: 4px; cursor: pointer;" @click="alert('下载功能开发中')">下载</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 帮助信息 -->
+        <div v-if="activeMenu === 'helpInfo'">
+          <h2>帮助信息</h2>
+          <div class="form-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>序号</th>
+                  <th>内容</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>BIOS定制使用说明</td>
+                  <td>
+                    <button class="btn-primary" style="margin-right: 10px;" @click="alert('查看BIOS定制使用说明')">查看</button>
+                    <button class="btn-secondary" @click="alert('下载BIOS定制使用说明')">下载</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>BMC定制使用说明</td>
+                  <td>
+                    <button class="btn-primary" style="margin-right: 10px;" @click="alert('查看BMC定制使用说明')">查看</button>
+                    <button class="btn-secondary" @click="alert('下载BMC定制使用说明')">下载</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td>注意事项</td>
+                  <td>
+                    <button class="btn-primary" style="margin-right: 10px;" @click="alert('查看注意事项')">查看</button>
+                    <button class="btn-secondary" @click="alert('下载注意事项')">下载</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- logo定制 -->
+        <div v-if="activeMenu === 'logoCustom'">
+          <h2>logo定制</h2>
+          <div class="form-container">
+            <div class="form-group">
+              <label>选择品牌：</label>
+              <select>
+                <option value="">请选择品牌</option>
+                <option>阿里</option>
+                <option>百度</option>
+                <option>腾讯</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>选择logo：</label>
+              <select>
+                <option value="">请选择logo</option>
+                <option>Logo A1</option>
+                <option>Logo A2</option>
+              </select>
+            </div>
+            
+            <div class="logo-preview-section">
+              <h3 style="color: #c82333; margin-top: 30px; margin-bottom: 20px; border-bottom: 2px solid #c82333; padding-bottom: 10px;">LOGO预览</h3>
+              <div class="logo-preview-container">
+                <div class="logo-preview-item">
+                  <h4>原始LOGO</h4>
+                  <div class="logo-placeholder" style="background-color: #8B0000;">
+                    <p style="color: white;">原始LOGO预览</p>
+                  </div>
+                </div>
+                <div class="logo-preview-item">
+                  <h4>最新LOGO</h4>
+                  <div class="logo-placeholder" style="background-color: #FFA500;">
+                    <p style="color: white;">最新LOGO预览</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="form-actions">
+              <button class="btn-primary" @click="alert('logo定制已保存！')">保存</button>
+              <button class="btn-secondary">重置</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BIOS版本号 -->
+        <div v-if="activeMenu === 'biosVersion'">
+          <h2>BIOS版本号</h2>
+          <div class="form-container">
+            <div class="form-group">
+              <label>原始版本号：</label>
+              <input type="text" style="flex: 0 0 600px; height: 50px; padding: 8px;" placeholder="请输入原始版本号" />
+            </div>
+            <div class="form-group">
+              <label>修改版本号：</label>
+              <input type="text" style="flex: 0 0 600px; height: 50px; padding: 8px;" placeholder="请输入修改版本号" />
+            </div>
+            <div class="form-actions" style="justify-content: flex-start;">
+              <button class="btn-primary" @click="alert('BIOS版本号已保存！')">保存</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DMI定制 -->
+        <div v-if="activeMenu === 'dmiCustom'">
+          <h2>DMI定制</h2>
+          <div class="form-container" style="display: flex; gap: 20px;">
+            <div class="dmi-left-menu" style="width: 200px; border-right: 1px solid #eee; padding-right: 20px;">
+              <h3 style="margin-bottom: 15px;">选择类型</h3>
+              <div 
+                v-for="type in dmiTypes" 
+                :key="type.id"
+                class="menu-item"
+                :class="{ active: selectedDmiType === type.id }"
+                @click="selectedDmiType = type.id"
+                style="padding: 10px 15px; margin-bottom: 5px; border-radius: 4px; cursor: pointer; transition: all 0.2s;"
+              >
+                {{ type.name }}
+              </div>
+            </div>
+            <div class="dmi-right-content" style="flex: 1;">
+              <div v-if="selectedDmiType" style="padding: 20px;">
+                <h3 style="margin-bottom: 20px;">{{ getSelectedDmiTypeName() }}</h3>
+                <table class="data-table">
+                  <tbody>
+                    <tr v-for="(field, index) in dmiFields" :key="index">
+                      <td style="width: 200px; font-weight: 500;">{{ field.name }}</td>
+                      <td>
+                        <input type="text" style="width: 100%; height: 50px; padding: 8px;" :placeholder="'请输入' + field.name" />
+                        <p style="font-size: 12px; color: #999; margin-top: 5px;">{{ field.help }}</p>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div style="margin-top: 20px;">
+                  <button class="btn-primary" @click="alert('DMI信息已保存！')">保存</button>
+                </div>
+              </div>
+              <div v-else style="text-align: center; padding: 60px; color: #999;">
+                请在左侧选择一个类型开始配置
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 选项默认值定制 -->
+        <div v-if="activeMenu === 'defaultValueCustom'">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="margin: 0;">选项默认值定制</h2>
+            <button class="btn-primary" style="margin-right: 10px;" @click="alert('保存成功！')">保存</button>
+          </div>
+          <div class="form-container" style="display: flex; gap: 20px; height: calc(100vh - 200px);">
+            <div class="dmi-left-menu" style="width: 200px; border-right: 1px solid #eee; padding-right: 20px; overflow-y: auto;">
+              <h3 style="margin-bottom: 15px;">Select Form</h3>
+              <div 
+                v-for="option in options" 
+                :key="option.name"
+                class="menu-item"
+                :class="{ active: selectedOption === option.name }"
+                @click="selectedOption = option.name"
+                style="padding: 10px 15px; margin-bottom: 5px; border-radius: 4px; cursor: pointer; transition: all 0.2s;"
+              >
+                {{ option.name }}
+              </div>
+            </div>
+            <div class="dmi-right-content" style="flex: 1; overflow-y: auto; padding-right: 10px;">
+              <div style="padding: 20px;">
+                <table class="data-table">
+                  <tbody>
+                    <tr>
+                      <td style="width: 150px; font-weight: 500;">Option</td>
+                      <td>
+                        <span>{{ selectedOptionData?.name }}</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="width: 150px; font-weight: 500;">Default Value</td>
+                      <td>
+                        <select style="width: 100%; height: 40px; padding: 5px;">
+                          <option v-for="val in selectedOptionData?.availableValues?.split(',')" :key="val" :value="val">{{ val }}</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="width: 150px; font-weight: 500;">Available Values</td>
+                      <td>
+                        <span>{{ selectedOptionData?.availableValues }}</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div style="margin-top: 30px; padding: 15px; background: #f5f5f5; border-radius: 8px;">
+                  <h4 style="margin-bottom: 10px; color: #666;">Help Information</h4>
+                  <p style="color: #666; font-size: 14px; line-height: 1.6;">{{ selectedOptionData?.help }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 固件签名 -->
+        <div v-if="activeMenu === 'firmwareSign'">
+          <h2>固件签名</h2>
+          <div class="form-container">
+            <div class="form-group">
+              <label>签名类型：</label>
+              <select style="flex: 0 0 300px;">
+                <option value="bmc">BMC生成tar签名</option>
+                <option value="bios">BIOS安全刷新签名</option>
+              </select>
+            </div>
+            <div class="form-actions" style="justify-content: flex-start;">
+              <button class="btn-primary" @click="alert('固件签名已保存！')">保存</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 固件溯源 -->
+        <div v-if="activeMenu === 'firmwareTrace'">
+          <h2>固件溯源</h2>
+          <div class="form-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>原始版本号</th>
+                  <th>当前版本号</th>
+                  <th>客户公司</th>
+                  <th>账号姓名</th>
+                  <th>定制时间</th>
+                  <th>被定制次数</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="trace in firmwareTraces" :key="trace.id">
+                  <td>{{ trace.originalVersion }}</td>
+                  <td>{{ trace.currentVersion }}</td>
+                  <td>{{ trace.company }}</td>
+                  <td>{{ trace.accountName }}</td>
+                  <td>{{ trace.customizeTime }}</td>
+                  <td>{{ trace.customizeCount }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- logo定制 -->
+        <div v-if="activeMenu === 'firmwareFileManage'">
+          <h2>logo定制</h2>
+          <div class="form-container">
+            <div class="upload-section">
+              <h3>上传固件文件</h3>
+              <div class="form-group">
+                <label>选择文件：</label>
+                <input type="file" ref="fileInput" @change="handleFirmwareFileChange" style="display: none" />
+                <button class="btn-upload" @click="triggerFirmwareFileUpload">选择文件</button>
+                <button class="btn-generate" @click="generateFirmware">生成固件</button>
+                <span v-if="selectedFirmwareFile">{{ selectedFirmwareFile.name }}</span>
+              </div>
+              <div class="form-actions">
+                <button class="btn-primary" @click="uploadFirmwareFile" v-if="selectedFirmwareFile">上传</button>
+              </div>
+            </div>
+            
+            <div class="file-list-section">
+              <h3>固件文件列表</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>序号</th>
+                    <th>文件名</th>
+                    <th>上传时间</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(file, index) in firmwareFiles" :key="file.id">
+                    <td>{{ index + 1 }}</td>
+                    <td>{{ file.fileName }}</td>
+                    <td>{{ file.uploadTime }}</td>
+                    <td>
+                      <button class="btn-download" @click="downloadFirmwareFile(file)">下载</button>
+                      <button class="btn-delete" @click="deleteFirmwareFile(file.id)">删除</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 欢迎 -->
+        <div v-if="!activeMenu">
+          <h2>欢迎</h2>
+          <p>请选择左侧菜单开始使用</p>
+        </div>
+
+        <!-- 授权管理对话框 -->
+        <div v-if="showAuthorizeDialog" class="dialog-overlay">
+          <div class="dialog">
+            <div class="dialog-header">
+              <h3>授权管理 - {{ currentResource?.fileName }}</h3>
+              <button class="dialog-close" @click="closeAuthorizeDialog">×</button>
+            </div>
+            <div class="dialog-content">
+              <h4>选择授权客户：</h4>
+              <div class="customer-list">
+                <div 
+                  v-for="customer in availableCustomers" 
+                  :key="customer"
+                  class="customer-item"
+                  :class="{ selected: currentResource?.authorizedCustomers.includes(customer) }"
+                  @click="toggleAuthorization(customer)"
+                >
+                  <input 
+                    type="checkbox" 
+                    :checked="currentResource?.authorizedCustomers.includes(customer)"
+                    @click.stop="toggleAuthorization(customer)"
+                  />
+                  <span>{{ customer }}</span>
+                </div>
+              </div>
+              
+              <div class="add-customer-section">
+                <h4>添加新客户：</h4>
+                <div class="add-customer-form">
+                  <input 
+                    type="text" 
+                    v-model="newCustomer" 
+                    placeholder="输入客户名称"
+                    class="customer-input"
+                  />
+                  <button class="btn-add-customer" @click="addNewCustomer">添加</button>
+                </div>
+              </div>
+              
+              <div class="authorized-list">
+                <h4>已授权客户：</h4>
+                <ul>
+                  <li v-for="customer in currentResource?.authorizedCustomers" :key="customer">
+                    {{ customer }}
+                    <button class="btn-remove" @click="toggleAuthorization(customer)">移除</button>
+                  </li>
+                  <li v-if="!currentResource?.authorizedCustomers || currentResource.authorizedCustomers.length === 0">
+                    无授权客户
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="dialog-footer">
+              <button class="btn-primary" @click="closeAuthorizeDialog">确定</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 重置密码对话框 -->
+        <div v-if="showResetPassword" class="dialog-overlay">
+          <div class="dialog">
+            <div class="dialog-header">
+              <h3>重置密码</h3>
+              <button class="dialog-close" @click="showResetPassword = false">×</button>
+            </div>
+            <div class="dialog-content">
+              <div class="form-group">
+                <label>输入新密码：</label>
+                <input type="password" v-model="resetPasswordForm.newPassword" placeholder="请输入新密码" />
+              </div>
+              <div class="form-group">
+                <label>再次输入新密码：</label>
+                <input type="password" v-model="resetPasswordForm.confirmPassword" placeholder="请再次输入新密码" />
+              </div>
+              <div class="form-group">
+                <label>验证码：</label>
+                <div style="display: flex; gap: 10px;">
+                  <input type="text" v-model="resetPasswordForm.verificationCode" placeholder="请输入验证码" style="flex: 1;" />
+                  <button class="btn-primary" @click="alert('验证码已发送')" style="white-space: nowrap;">发送验证码</button>
+                </div>
+              </div>
+            </div>
+            <div class="dialog-footer">
+              <button class="btn-primary" @click="handleResetPassword">提交</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, computed } = Vue
+
+    createApp({
+      setup() {
+        const currentUser = ref('admin')
+        const activeMenu = ref('userManage')
+        const roleTab = ref('customer')
+        const permissionCompany = ref('')
+        const showUserMenu = ref(false)
+        const showResetPassword = ref(false)
+        const collapsed = ref({
+          system: false,
+          bios: false,
+          bmc: false,
+          help: false
+        })
+        
+        const resetPasswordForm = ref({
+          newPassword: '',
+          confirmPassword: '',
+          verificationCode: ''
+        })
+
+        const userForm = ref({
+          account: '',
+          email: '',
+          company: '',
+          password: '',
+          name: '',
+          contact: ''
+        })
+
+        const permissions = ref({
+          logo: false,
+          bios: false,
+          dmi: false,
+          defaultValue: false,
+          firmware: false,
+          specialModel: false
+        })
+
+        const authorizedModels = ref(['65N32'])
+        const newModel = ref('')
+
+        const brands = ref([
+          { id: 1, name: '阿里' },
+          { id: 2, name: '百度' },
+          { id: 3, name: '腾讯' },
+          { id: 4, name: '字节' }
+        ])
+
+        const logos = ref([
+          { id: 1, brandId: 1, name: 'Logo A1' },
+          { id: 2, brandId: 1, name: 'Logo A2' },
+          { id: 3, brandId: 2, name: 'Logo B1' },
+          { id: 4, brandId: 2, name: 'Logo B2' },
+          { id: 5, brandId: 3, name: 'Logo C1' },
+          { id: 6, brandId: 3, name: 'Logo C2' },
+          { id: 7, brandId: 4, name: 'Logo D1' },
+          { id: 8, brandId: 4, name: 'Logo D2' }
+        ])
+
+        const selectedBrand = ref(null)
+        const selectedLogo = ref(null)
+        const bmcSelectedBrand = ref(null)
+        const bmcSelectedLogo = ref(null)
+
+        const filteredLogos = computed(() => {
+          return logos.value.filter(logo => logo.brandId === selectedBrand.value)
+        })
+
+        const bmcFilteredLogos = computed(() => {
+          return logos.value.filter(logo => logo.brandId === bmcSelectedBrand.value)
+        })
+
+        const systemMenu = [
+          { id: 'userManage', name: '用户管理' },
+          { id: 'roleManage', name: '客户管理' },
+          { id: 'resourceManage', name: '资源管理' }
+        ]
+
+        const allFeatureMenu = [
+          { id: 'logoCustom', name: 'logo定制' },
+          { id: 'biosVersion', name: 'BIOS版本号' },
+          { id: 'dmiCustom', name: 'DMI定制' },
+          { id: 'defaultValueCustom', name: '选项默认值定制' },
+          { id: 'firmwareSign', name: '固件签名' },
+          { id: 'firmwareTrace', name: '固件溯源' }
+        ]
+
+        const dmiTypes = ref([
+          { id: 'type1', name: 'Type 1 - 系统信息' },
+          { id: 'type2', name: 'Type 2 - 主板信息' },
+          { id: 'type3', name: 'Type 3 - 机箱信息' }
+        ])
+        const selectedDmiType = ref('type1')
+        
+        const dmiFields = ref([
+          { name: '制造商', help: '系统/主板/机箱的制造商名称' },
+          { name: '产品名称', help: '系统/主板/机箱的产品名称' },
+          { name: '版本', help: '系统/主板/机箱的版本号' },
+          { name: '序列号', help: '系统/主板/机箱的序列号' },
+          { name: '资产标签', help: '系统/主板/机箱的资产标签' },
+          { name: 'SKU号', help: '系统/主板/机箱的SKU号' }
+        ])
+        
+        const getSelectedDmiTypeName = () => {
+          const type = dmiTypes.value.find(t => t.id === selectedDmiType.value)
+          return type ? type.name : ''
+        }
+
+        const customers = ref([
+          { id: 1, name: '海光信息', company: '海光信息', phone: '13800138001' },
+          { id: 2, name: '亿道信息', company: '亿道信息', phone: '13800138002' },
+          { id: 3, name: '卓仪恒通', company: '卓仪恒通', phone: '13800138003' }
+        ])
+
+        const contacts = ref([
+          { id: 1, name: '张三', company: '海光信息', phone: '13900139001' },
+          { id: 2, name: '李四', company: '亿道信息', phone: '13900139002' },
+          { id: 3, name: '王五', company: '卓仪恒通', phone: '13900139003' }
+        ])
+
+        const resources = ref([
+          { id: 1, fileName: 'logo_a.png', brandName: '阿里', uploadTime: '2024-01-15 10:30:00', authorizedCustomers: ['海光信息', '亿道信息'] },
+          { id: 2, fileName: 'bios_v1.bin', brandName: '百度', uploadTime: '2024-01-16 14:20:00', authorizedCustomers: ['卓仪恒通'] },
+          { id: 3, fileName: 'config.ini', brandName: '腾讯', uploadTime: '2024-01-17 09:15:00', authorizedCustomers: [] }
+        ])
+
+        const models = ref([
+          { id: 1, name: '65N32', uploadTime: '2024-01-20 09:00:00', authorizedCustomers: ['海光信息'] },
+          { id: 2, name: 'ThinkPad X1', uploadTime: '2024-01-21 14:30:00', authorizedCustomers: ['海光信息', '亿道信息'] }
+        ])
+
+        const showModelAuthorizeDialog = (model) => {
+          alert('授权管理：' + model.name)
+        }
+
+        const deleteModel = (id) => {
+          if (confirm('确定要删除该机型吗？')) {
+            models.value = models.value.filter(m => m.id !== id)
+            alert('机型删除成功！')
+          }
+        }
+
+        const showAuthorizeDialog = ref(false)
+        const currentResource = ref(null)
+        const availableCustomers = ref(['海光信息', '亿道信息', '卓仪恒通'])
+        const newCustomer = ref('')
+
+        const options = ref([
+          { name: 'Boot Mode', defaultValue: 'UEFI', availableValues: 'UEFI,Legacy,Both', description: 'System boot mode setting', help: 'Controls system boot method, UEFI is new generation mode, Legacy is traditional mode' },
+          { name: 'Secure Boot', defaultValue: 'Enabled', availableValues: 'Enabled,Disabled', description: 'Secure boot function switch', help: 'When enabled, verifies software signatures during boot to prevent malware loading' },
+          { name: 'Virtualization', defaultValue: 'Enabled', availableValues: 'Enabled,Disabled', description: 'CPU virtualization technology setting', help: 'When enabled, supports virtual machine running and improves system virtualization capability' },
+          { name: 'Hyper-Threading', defaultValue: 'Enabled', availableValues: 'Enabled,Disabled', description: 'Intel hyper-threading technology setting', help: 'Each CPU core simulates two logical cores to improve multi-threading performance' },
+          { name: 'CPU Power Management', defaultValue: 'Performance', availableValues: 'Performance,Balanced,Power Save', description: 'CPU power policy setting', help: 'Performance provides highest performance, Balanced balances performance and power, Power Save extends battery life' },
+          { name: 'Memory Speed', defaultValue: 'Auto', availableValues: 'Auto,2133MHz,2400MHz,2666MHz,2933MHz,3200MHz', description: 'System memory speed setting', help: 'Controls the operating frequency of installed memory modules' },
+          { name: 'USB Support', defaultValue: 'Enabled', availableValues: 'Enabled,Disabled', description: 'USB controller enable setting', help: 'Enables or disables all USB ports and controllers' },
+          { name: 'Integrated Graphics', defaultValue: 'Auto', availableValues: 'Auto,Enabled,Disabled', description: 'IGPU enable setting', help: 'Controls the integrated graphics processor state' },
+          { name: 'SATA Mode', defaultValue: 'AHCI', availableValues: 'AHCI,IDE,RAID', description: 'SATA controller operation mode', help: 'Selects the operating mode for SATA devices' },
+          { name: 'Network Stack', defaultValue: 'Enabled', availableValues: 'Enabled,Disabled', description: 'UEFI network stack enable', help: 'Enables pre-boot network functionality for diagnostics' },
+          { name: 'CSM Support', defaultValue: 'Disabled', availableValues: 'Enabled,Disabled', description: 'Compatibility Support Module setting', help: 'Provides legacy BIOS compatibility for older operating systems' },
+          { name: 'Wake on LAN', defaultValue: 'Enabled', availableValues: 'Enabled,Disabled', description: 'PCIe wake function setting', help: 'Allows system to be powered on by network packets' }
+        ])
+        const selectedOption = ref('Boot Mode')
+        const selectedOptionData = computed(() => {
+          return options.value.find(o => o.name === selectedOption.value)
+        })
+
+        const firmwareTraces = ref([
+          { id: 1, originalVersion: 'QWE_sbjck_389', currentVersion: 'QWE_sbjck_389', company: '海光信息', accountName: '张三', contact: '李四', customizeTime: '2024-01-10 10:00:00', customizeCount: 1 },
+          { id: 2, originalVersion: 'QWE_sbjck_389', currentVersion: 'QWE_sbjck_412', company: '海光信息', accountName: '张三', contact: '李四', customizeTime: '2024-01-11 14:30:00', customizeCount: 2 },
+          { id: 3, originalVersion: 'QWE_sbjck_389', currentVersion: 'QWE_sbjck_456', company: '海光信息', accountName: '王五', contact: '李四', customizeTime: '2024-01-12 09:15:00', customizeCount: 3 },
+          { id: 4, originalVersion: 'QWE_sbjck_389', currentVersion: 'QWE_sbjck_498', company: '海光信息', accountName: '张三', contact: '李四', customizeTime: '2024-01-13 16:45:00', customizeCount: 4 },
+          { id: 5, originalVersion: 'QWE_sbjck_389', currentVersion: 'QWE_sbjck_526', company: '海光信息', accountName: '赵六', contact: '李四', customizeTime: '2024-01-14 11:20:00', customizeCount: 5 },
+          { id: 6, originalVersion: 'QWE_sbjck_389', currentVersion: 'QWE_sbjck_567', company: '海光信息', accountName: '孙七', contact: '李四', customizeTime: '2024-01-15 10:30:00', customizeCount: 6 }
+        ])
+
+        const biosRecords = ref([
+          { id: 1, originalFile: 'bios_v1.0.bin', description: '修改BIOS版本号为V2.0', status: '已完成', uploadTime: '2024-01-15 10:30:00' },
+          { id: 2, originalFile: 'bios_v1.1.bin', description: '更新DMI制造商信息', status: '进行中', uploadTime: '2024-01-16 14:20:00' },
+          { id: 3, originalFile: 'bios_v1.2.bin', description: '启动模式改为UEFI', status: '已完成', uploadTime: '2024-01-17 09:15:00' }
+        ])
+
+        const bmcRecords = ref([
+          { id: 1, originalFile: 'bmc_v1.0.img', description: '更新阿里品牌logo', status: '已完成', uploadTime: '2024-01-18 10:30:00' },
+          { id: 2, originalFile: 'bmc_v1.1.img', description: '更新百度品牌logo', status: '已完成', uploadTime: '2024-01-19 14:20:00' },
+          { id: 3, originalFile: 'bmc_v1.2.img', description: '生成BMC tar签名', status: '进行中', uploadTime: '2024-01-20 09:15:00' }
+        ])
+
+        const selectedBiosRecord = ref(null)
+        const selectedBmcRecord = ref(null)
+
+        const firmwareFiles = ref([
+          { id: 1, fileName: 'bios_v1.0.bin', uploadTime: '2024-01-15 10:30:00' },
+          { id: 2, fileName: 'bios_v1.1.bin', uploadTime: '2024-01-16 14:20:00' },
+          { id: 3, fileName: 'firmware_v2.0.img', uploadTime: '2024-01-17 09:15:00' }
+        ])
+
+        const selectedFirmwareFile = ref(null)
+        const fileInput = ref(null)
+
+        const featureMenu = computed(() => {
+          if (currentUser.value === 'admin') {
+            return allFeatureMenu
+          } else if (currentUser.value === 'userA') {
+            return allFeatureMenu.filter(item => 
+              ['logoCustom', 'biosVersion', 'firmwareSign'].includes(item.id)
+            )
+          } else if (currentUser.value === 'userB') {
+            return allFeatureMenu.filter(item => 
+              ['logoCustom', 'biosVersion', 'dmiCustom', 'defaultValueCustom'].includes(item.id)
+            )
+          }
+          return []
+        })
+
+        const showSystemMenu = computed(() => {
+          return currentUser.value === 'admin'
+        })
+
+        const handleUserChange = () => {
+          activeMenu.value = ''
+        }
+
+        const selectMenu = (menuId) => {
+          activeMenu.value = menuId
+        }
+
+        const triggerFirmwareFileUpload = () => {
+          fileInput.value.click()
+        }
+
+        const handleFirmwareFileChange = (event) => {
+          const file = event.target.files[0]
+          if (file) {
+            selectedFirmwareFile.value = file
+          }
+        }
+
+        const uploadFirmwareFile = () => {
+          if (selectedFirmwareFile.value) {
+            const newFile = {
+              id: Date.now(),
+              fileName: selectedFirmwareFile.value.name,
+              uploadTime: new Date().toLocaleString('zh-CN')
+            }
+            firmwareFiles.value.push(newFile)
+            resetFirmwareFileUpload()
+            alert('文件上传成功！')
+          }
+        }
+
+        const resetFirmwareFileUpload = () => {
+          selectedFirmwareFile.value = null
+          if (fileInput.value) {
+            fileInput.value.value = ''
+          }
+        }
+
+        const downloadFirmwareFile = (file) => {
+          alert(`下载文件：${file.fileName}`)
+        }
+
+        const deleteFirmwareFile = (id) => {
+          if (confirm('确定要删除该文件吗？')) {
+            firmwareFiles.value = firmwareFiles.value.filter(file => file.id !== id)
+          }
+        }
+
+        const generateFirmware = () => {
+          alert('固件生成功能已触发！')
+        }
+
+        const deleteResource = (id) => {
+          if (confirm('确定要删除该资源吗？')) {
+            resources.value = resources.value.filter(resource => resource.id !== id)
+            alert('资源删除成功！')
+          }
+        }
+
+        const showAuthorizedCustomers = (resource) => {
+          currentResource.value = resource
+          showAuthorizeDialog.value = true
+        }
+
+        const toggleAuthorization = (customer) => {
+          if (!currentResource.value) return
+          
+          const index = currentResource.value.authorizedCustomers.indexOf(customer)
+          if (index > -1) {
+            // 移除授权
+            currentResource.value.authorizedCustomers.splice(index, 1)
+          } else {
+            // 添加授权
+            currentResource.value.authorizedCustomers.push(customer)
+          }
+        }
+
+        const addNewCustomer = () => {
+          if (!currentResource.value || !newCustomer.value.trim()) return
+          
+          if (!currentResource.value.authorizedCustomers.includes(newCustomer.value)) {
+            currentResource.value.authorizedCustomers.push(newCustomer.value)
+          }
+          newCustomer.value = ''
+        }
+
+        const addModel = () => {
+          if (!newModel.value.trim()) return
+          
+          if (!authorizedModels.value.includes(newModel.value)) {
+            authorizedModels.value.push(newModel.value)
+          }
+          newModel.value = ''
+        }
+
+        const removeModel = (index) => {
+          authorizedModels.value.splice(index, 1)
+        }
+
+        const closeAuthorizeDialog = () => {
+          showAuthorizeDialog.value = false
+          currentResource.value = null
+          newCustomer.value = ''
+        }
+        
+        const toggleCollapse = (section) => {
+          collapsed.value[section] = !collapsed.value[section]
+        }
+
+        const handleOutsideClick = () => {
+          showUserMenu.value = false
+        }
+
+        const handleResetPassword = () => {
+          if (!resetPasswordForm.value.newPassword) {
+            alert('请输入新密码')
+            return
+          }
+          if (!resetPasswordForm.value.confirmPassword) {
+            alert('请再次输入新密码')
+            return
+          }
+          if (resetPasswordForm.value.newPassword !== resetPasswordForm.value.confirmPassword) {
+            alert('两次输入的密码不一致')
+            return
+          }
+          if (!resetPasswordForm.value.verificationCode) {
+            alert('请输入验证码')
+            return
+          }
+          alert('密码重置成功！')
+          showResetPassword.value = false
+          resetPasswordForm.value = {
+            newPassword: '',
+            confirmPassword: '',
+            verificationCode: ''
+          }
+        }
+
+        return {
+          currentUser,
+          activeMenu,
+          roleTab,
+          permissionCompany,
+          showUserMenu,
+          showResetPassword,
+          collapsed,
+          toggleCollapse,
+          resetPasswordForm,
+          userForm,
+          permissions,
+          authorizedModels,
+          newModel,
+          brands,
+          logos,
+          selectedBrand,
+          selectedLogo,
+          filteredLogos,
+          systemMenu,
+          featureMenu,
+          showSystemMenu,
+          customers,
+          contacts,
+          resources,
+          models,
+          options,
+          firmwareTraces,
+          firmwareFiles,
+          selectedFirmwareFile,
+          fileInput,
+          handleUserChange,
+          selectMenu,
+          triggerFirmwareFileUpload,
+          handleFirmwareFileChange,
+          uploadFirmwareFile,
+          resetFirmwareFileUpload,
+          downloadFirmwareFile,
+          deleteFirmwareFile,
+          generateFirmware,
+          showAuthorizedCustomers,
+          showAuthorizeDialog,
+          currentResource,
+          availableCustomers,
+          newCustomer,
+          toggleAuthorization,
+          addNewCustomer,
+          closeAuthorizeDialog,
+          handleOutsideClick,
+          dmiTypes,
+          selectedDmiType,
+          dmiFields,
+          getSelectedDmiTypeName,
+          options,
+          selectedOption,
+          selectedOptionData,
+          biosRecords,
+          bmcRecords,
+          selectedBiosRecord,
+          selectedBmcRecord,
+          handleResetPassword
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>
